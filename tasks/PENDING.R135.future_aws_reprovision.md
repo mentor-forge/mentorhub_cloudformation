@@ -1,4 +1,4 @@
-# R135 – Preserve repeatable future AWS provisioning including CodeArtifact
+# R135 – Preserve AWS backing-service configuration and future provisioning
 
 **Status**: Pending
 
@@ -33,6 +33,7 @@ Source issue is authoritative for this migration. The agreed migration supersede
 ## Goals
 
 - Capture the versioned current/future provisioning entrypoints, account/region/SSO and environment parameters, IAM/OIDC policies, networking/hosting/identity/monitoring/storage restoration order, costs and manual prerequisites.
+- Own AWS-specific backing-service endpoints, identity-provider event/claim wiring, IAM/OIDC roles, secrets references and deployment overlays against the application's cloud-agnostic configuration contracts. Keep AWS account/pool/client details out of core local compose defaults. Other providers may later use separate Google, Microsoft/Azure, IBM or Red Hat infrastructure repos; do not implement those here.
 - Preserve CodeArtifact domain/repository/upstream/resource policies and package bootstrap from GitHub Release wheel/sdist and GitHub npm. Distinguish existing resource-import workflow from fresh provisioning; identify gaps without provisioning anything now.
 - Amend existing deploy/import helper documentation and guards so unfunded automation cannot be confused with active local development requirements. Retain versioned templates and mark future deployment validation as deferred.
 
@@ -62,7 +63,7 @@ Only these implementation files may change. The orchestrator may also update/ren
 
 This is a reviewable plan, not an execution record. Execute only this task's listed outputs when orchestration is separately authorized. Do not touch excluded MongoDB/Runbook utility repos, publish packages/tags, mutate issue/project state, or delete/provision AWS resources as a side effect. Future workflow publication happens only through the reviewed maintainer release path.
 
-Where a task requires an unpublished release, an undecided production contract, unavailable live schema or operator evidence, stop execution at that prerequisite and report it; do not guess values or substitute the unrelated PyPI api-utils package. Pending status describes the plan's review state, not proof that external execution gates are satisfied.
+Where a task requires an unpublished release, unavailable live schema or operator evidence, stop execution at that prerequisite and report it; do not guess values or substitute the unrelated PyPI api-utils package. Pending status describes the plan's review state, not proof that external execution gates are satisfied.
 
 ## Dependencies / Ordering
 
@@ -86,7 +87,17 @@ Not executed during planning.
 
 ## External prerequisites
 
-Consumer/runtime cutover evidence is coordinated in https://github.com/mentor-forge/mentorhub/issues/80. No decommissioning may occur until approved cutover and backup/restore gates are met. Current capture requires operator access; future provisioning remains unfunded/deferred.
+Actual AWS-consumer retirement and local deployment evidence are coordinated in https://github.com/mentor-forge/mentorhub/issues/80. No decommissioning may occur until approved cutover and backup/restore gates are met. Current capture requires operator access; future provisioning remains unfunded/deferred.
+
+## Cloud-agnostic deployment boundary
+
+The deliverable is a cloud-agnostic **local** deployment plus the agreed GitHub dependency/build migration. Existing identity/hosting implementations are largely placeholders: audit actual executable dependencies before proposing changes. Selecting, implementing or migrating to a production IdP/hosting provider is not a prerequisite for library releases, journey package/build/CI changes or local acceptance.
+
+Keep application-facing backing-service contracts and environment settings provider neutral. Concentrate necessary integration changes in Admin API and DeveloperEdition/docker-compose.yaml where inspection proves coupling; preserve the existing shared JWT/redirect contracts and local persona/mocked-service behavior. Do not create per-journey provider adapters, new identity schemas or a general multi-cloud framework speculatively.
+
+Cloud-specific provisioning, backing-service configuration, identity-provider wiring, roles/secrets and deployment overlays belong to the relevant infrastructure repo: mentorhub_cloudformation owns AWS, including future CodeArtifact provisioning. Future separate repos may implement Google, Microsoft/Azure, IBM or Red Hat platforms against the same contracts; do not create or implement them in this effort. Core compose must not require AWS accounts, credentials or endpoints. A locally optional emulator is not a live AWS dependency; retain it only if useful without making it a required cloud-specific integration.
+
+AWS inventory, secure backup/restore evidence and separately approved decommissioning remain I-S01 responsibilities. Production provider selection or a live production cutover is future infrastructure/integration work, not an acceptance gate for the cloud-agnostic local stack.
 
 ## Execution Notes
 
